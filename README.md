@@ -1,5 +1,7 @@
 # Rexidian
 
+[![CI](https://github.com/eshamay/rexidian/actions/workflows/ci.yml/badge.svg)](https://github.com/eshamay/rexidian/actions/workflows/ci.yml)
+
 Read Markdown notes in a [Rex](https://www.superlogical.com/rex) pane, styled and behaving like [Obsidian](https://obsidian.md)'s Reading view: callouts, wikilinks, properties, math, Mermaid diagrams, and code highlighting. You can also follow links between notes, select and copy text, jump through an outline, and search. It works from Rex on the Mac and on the iPad.
 
 <p>
