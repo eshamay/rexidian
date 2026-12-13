@@ -2,7 +2,7 @@
 
 ## Tested setups
 
-Rexidian 0.1.0 was built and tested on one Rex server with two kinds of clients.
+Rexidian 0.1.0 and 0.1.1 were built and tested on one Rex server with two kinds of clients.
 
 | Part | Version and details |
 |---|---|

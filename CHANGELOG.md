@@ -15,6 +15,8 @@ Changes that aren't released yet go under **Unreleased** at the top. When a vers
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-13
+
 ### Fixed
 
 - A "Render failed" message no longer flashes when a note opens in a new pane. Rexidian now waits for its page to load before rendering, even when the pane is resized or the file changes during startup.
@@ -35,5 +37,6 @@ First release: a read-only Markdown viewer for Rex panes, styled like Obsidian's
 - **Rex integration:** a Lua action with an `alt+cmd+m` file picker that opens notes in a split, and an `mdv` shell helper.
 - **Export:** `--export-png` renders a whole note to a PNG without a terminal.
 
-[Unreleased]: https://github.com/eshamay/rexidian/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/eshamay/rexidian/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/eshamay/rexidian/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/eshamay/rexidian/releases/tag/v0.1.0
