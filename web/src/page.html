@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<!--
+  Only the bundled script (by hash) and the lazy mermaid.js may run. This
+  blocks inline event handlers and javascript: URLs from a note's raw HTML
+  even if the sanitizer in src/markdown/links.ts misses one. That matters
+  because the host grants file read access so local images load.
+-->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src '__REXIDIAN_SCRIPT_HASH__' file:; style-src 'unsafe-inline'; img-src * data: file:; font-src data:; connect-src 'none'; object-src 'none'; base-uri file:; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rexidian</title>
+<style>/*__REXIDIAN_CSS__*/</style>
+<style>
+  /* The page is shown as snapshots from a web view with no window, which
+     never runs animation frames: a transition would freeze at its first frame
+     (the callout fold arrow never turned). Change state instantly instead. */
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+</style>
+</head>
+<body>
+<div id="rexidian-root"></div>
+<script>/*__REXIDIAN_JS__*/</script>
+</body>
+</html>
