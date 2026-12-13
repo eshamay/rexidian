@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and ideas
+    url: https://github.com/eshamay/rexidian/discussions
+    about: Ask how something works, or float an idea before filing a feature request.
+  - name: Report a security problem
+    url: https://github.com/eshamay/rexidian/security/advisories/new
+    about: Report vulnerabilities privately, not in a public issue.

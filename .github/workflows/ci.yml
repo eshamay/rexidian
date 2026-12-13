@@ -1,5 +1,8 @@
 name: CI
 
+# The job names "web" and "swift" are required status checks on main.
+# Renaming a job means updating the "main" ruleset in the repo settings too.
+
 on:
   push:
   pull_request:
@@ -14,14 +17,17 @@ concurrency:
 
 jobs:
   web:
-    name: Web core (typecheck, tests, bundle)
+    name: web
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: web
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: npm
@@ -32,15 +38,18 @@ jobs:
       - run: npm run build
 
   swift:
-    name: Swift host (build, tests)
+    name: swift
     runs-on: macos-26
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Toolchain
         run: |
           xcodebuild -version
           swift --version
-      - uses: actions/cache@v6
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .build
           key: swiftpm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('Package.resolved', 'Package.swift') }}
