@@ -17,6 +17,11 @@ updates:
     groups:
       web-minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      # Types track the Node major that CI and the README require (24).
+      # Raise both together.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: swift
     directory: /

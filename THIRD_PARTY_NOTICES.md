@@ -21,7 +21,7 @@ Each package's full license text is in its own source: `web/node_modules/<name>/
 | Package | Version | License |
 |---|---|---|
 | katex | 0.19.1 | MIT |
-| markdown-it | 14.3.3 | MIT |
+| markdown-it | 15.0.3 | MIT |
 | markdown-it-footnote | 4.0.0 | MIT |
 | markdown-it-mark | 4.0.0 | MIT |
 | mermaid | 12.4.1 | MIT |
@@ -78,8 +78,9 @@ Every other package in the production dependency tree, most of them pulled in by
 | @types/d3-transition | 3.0.9 | MIT |
 | @types/d3-zoom | 3.0.9 | MIT |
 | @types/geojson | 7946.0.16 | MIT |
+| @types/trusted-types | 2.0.7 | MIT |
 | @upsetjs/venn.js | 2.0.0 | MIT |
-| argparse | 2.0.1 | Python-2.0 |
+| argparse | 3.0.4 | PSF-2.0 |
 | chevrotain | 13.2.0 | Apache-2.0 |
 | commander | 15.1.0 | MIT |
 | commander | 7.2.0 | MIT |
@@ -128,7 +129,7 @@ Every other package in the production dependency tree, most of them pulled in by
 | delaunator | 5.1.0 | ISC |
 | dompurify | 3.5.1 | (MPL-2.0 OR Apache-2.0) |
 | elkjs | 0.12.2 | EPL-2.0 OR GPL-3.0-or-later (used under EPL-2.0) |
-| entities | 4.5.0 | BSD-2-Clause |
+| entities | 8.1.0 | BSD-2-Clause |
 | es-toolkit | 1.53.2 | MIT |
 | hachure-fill | 0.5.2 | MIT |
 | iconv-lite | 0.6.3 | MIT |
@@ -139,7 +140,7 @@ Every other package in the production dependency tree, most of them pulled in by
 | khroma | 2.1.0 | MIT (license file; no license field in package.json) |
 | layout-base | 1.0.2 | MIT |
 | layout-base | 2.0.1 | MIT |
-| linkify-it | 5.0.2 | MIT |
+| linkify-it | 6.1.0 | MIT |
 | lodash-es | 4.18.1 | MIT |
 | marked | 16.4.2 | MIT |
 | mdurl | 2.1.0 | MIT |
@@ -155,6 +156,6 @@ Every other package in the production dependency tree, most of them pulled in by
 | stylis | 4.4.0 | MIT |
 | tinyexec | 1.5.1 | MIT |
 | ts-dedent | 2.3.0 | MIT |
-| uc.micro | 2.1.0 | MIT |
+| uc.micro | 3.0.0 | MIT |
 
 `elkjs` (a mermaid dependency, compiled into `mermaid.js`) is offered under EPL-2.0 or GPL-3.0-or-later. Rexidian uses it under EPL-2.0; its source is at https://github.com/kieler/elkjs.

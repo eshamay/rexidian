@@ -3,8 +3,11 @@ name: CI
 # The job names "web" and "swift" are required status checks on main.
 # Renaming a job means updating the "main" ruleset in the repo settings too.
 
+# Pull requests run the required checks; pushes to main re-check the merged result.
+# Other branch pushes don't run, so a PR branch isn't tested twice.
 on:
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
 

@@ -1,5 +1,4 @@
-import type MarkdownIt from "markdown-it";
-import type { Token } from "markdown-it";
+import type { MarkdownIt, Token } from "markdown-it";
 import type { RenderEnv } from "./env";
 
 /**
@@ -122,7 +121,8 @@ export function wikilinksPlugin(md: MarkdownIt): void {
 
   md.renderer.rules["embed_image"] = (tokens, idx, _o, _e, self) => {
     const t = tokens[idx] as Token;
-    return `<span class="internal-embed image-embed" src="${esc(t.meta.target)}"><img${self.renderAttrs(t)}></span>`;
+    const meta = t.meta as { target: string };
+    return `<span class="internal-embed image-embed" src="${esc(meta.target)}"><img${self.renderAttrs(t)}></span>`;
   };
 
   md.renderer.rules["embed_media"] = (tokens, idx) => {

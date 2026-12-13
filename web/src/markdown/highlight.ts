@@ -1,4 +1,4 @@
-import type MarkdownIt from "markdown-it";
+import type { MarkdownIt } from "markdown-it";
 import "./prism-pre";
 import Prism from "prismjs";
 // Core already registers markup (html/xml/svg), css, clike and javascript.
