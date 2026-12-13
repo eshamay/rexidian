@@ -1,4 +1,4 @@
-import type MarkdownIt from "markdown-it";
+import type { MarkdownIt } from "markdown-it";
 
 /** Trailing ` ^block-id` markers are hidden in Reading view. */
 

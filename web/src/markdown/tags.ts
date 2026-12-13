@@ -1,5 +1,4 @@
-import type MarkdownIt from "markdown-it";
-import type { Token } from "markdown-it";
+import type { MarkdownIt, Token } from "markdown-it";
 
 /**
  * `#tag` and `#nested/tag` become `a.tag` pills. A tag needs at least one

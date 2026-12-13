@@ -1,4 +1,4 @@
-import MarkdownIt from "markdown-it";
+import markdownit, { type MarkdownIt } from "markdown-it";
 import footnote from "markdown-it-footnote";
 import mark from "markdown-it-mark";
 import { blockIdsPlugin } from "./blockids";
@@ -33,7 +33,7 @@ export interface RenderOptions {
 }
 
 export function createRenderer(): MarkdownIt {
-  const md = new MarkdownIt({
+  const md = markdownit({
     html: true,
     linkify: true,
     breaks: true,

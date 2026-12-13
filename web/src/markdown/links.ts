@@ -1,5 +1,4 @@
-import type MarkdownIt from "markdown-it";
-import type { Token } from "markdown-it";
+import type { MarkdownIt, Token } from "markdown-it";
 
 /**
  * Raw HTML is allowed (Obsidian renders it) but cannot run script:
@@ -60,7 +59,7 @@ export function linksPlugin(md: MarkdownIt): void {
       if (t.type !== "inline" || !t.children) continue;
       for (const c of t.children as Token[]) {
         if (c.type !== "link_open") continue;
-        const href = c.attrGet("href") ?? "";
+        const href = String(c.attrGet("href") ?? "");
         if (/^https?:\/\//i.test(href)) {
           c.attrJoin("class", "external-link");
           c.attrSet("target", "_blank");
