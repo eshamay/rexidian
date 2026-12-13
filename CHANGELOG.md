@@ -1,8 +1,25 @@
 # Changelog
 
-## 0.1.0 (2026-12-13)
+Release notes for each version of Rexidian. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and version numbers follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Before 1.0, a minor version (0.x) may change keys, options, or behavior.
 
-First release: a read-only Markdown viewer for Rex panes, styled like Obsidian's Reading view.
+Each version lists its changes under these headings, leaving out any that are empty:
+
+- **Added:** new features.
+- **Changed:** changes to existing behavior, keys, or options.
+- **Deprecated:** features that will be removed in a later version.
+- **Removed:** features taken out.
+- **Fixed:** bug fixes.
+- **Security:** fixes for vulnerabilities.
+
+Changes that aren't released yet go under **Unreleased** at the top. When a version is released, that section is renamed to the version number and date, and a new empty Unreleased section is started.
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-13
+
+First release: a read-only Markdown viewer for Rex panes, styled like Obsidian's Reading view. Tested with Rex 1.0.1 on a MacBook and on an iPad (see [docs/compatibility.md](docs/compatibility.md)).
+
+### Added
 
 - **Rendering:** Obsidian Flavored Markdown with Obsidian's default theme, light and dark: Properties, callouts (with folding), wikilinks, tags, block ids, `==highlights==`, `%%comments%%`, footnotes, task lists, tables, syntax-highlighted code, KaTeX math, Mermaid diagrams, and images.
 - **Viewing:** smooth scrolling by key, wheel, trackpad, or finger; light and dark themes, picked from the terminal background; text zoom; and live reload when the file changes.
@@ -10,5 +27,9 @@ First release: a read-only Markdown viewer for Rex panes, styled like Obsidian's
 - **Selection and copy:** drag to select on the Mac. Double click or tap for a word, triple for a paragraph, then click or tap to extend. Selections are copied to the device you're using through OSC 52, and `y` copies again.
 - **Outline:** `o` lists the headings; jump with Enter or a tap.
 - **Search:** `/` highlights matches as you type, as Obsidian draws them. `n` and `N` step through them.
-- **iPad:** tested with Rex for iPad over Tailscale. Taps select text, and a docked keyboard doesn't hide the end of a note.
+- **iPad:** taps select text, and a docked keyboard doesn't hide the end of a note.
 - **Rex integration:** a Lua action with an `alt+cmd+m` file picker that opens notes in a split, and an `mdv` shell helper.
+- **Export:** `--export-png` renders a whole note to a PNG without a terminal.
+
+[Unreleased]: https://github.com/eshamay/rexidian/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/eshamay/rexidian/releases/tag/v0.1.0
