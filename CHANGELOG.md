@@ -15,6 +15,10 @@ Changes that aren't released yet go under **Unreleased** at the top. When a vers
 
 ## [Unreleased]
 
+### Fixed
+
+- A "Render failed" message no longer flashes when a note opens in a new pane. Rexidian now waits for its page to load before rendering, even when the pane is resized or the file changes during startup.
+
 ## [0.1.0] - 2026-12-13
 
 First release: a read-only Markdown viewer for Rex panes, styled like Obsidian's Reading view. Tested with Rex 1.0.1 on a MacBook and on an iPad (see [docs/compatibility.md](docs/compatibility.md)).

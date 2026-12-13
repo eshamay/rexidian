@@ -77,6 +77,11 @@ final class Viewer {
     private var needsRetile = false
     private var needsDraw = false
     private var working = false
+    /// False until the page has loaded and the terminal probe has answered.
+    /// A new split is resized right after it opens; before this flag, that
+    /// resize ran a render on a page still loading, which failed and flashed
+    /// "Render failed" until the real first render replaced it.
+    private var ready = false
     private var retileTimer: DispatchWorkItem?
     /// Clicks in pane pixels (0-based), applied in order.
     private var pendingClicks: [(x: Int, y: Int, count: Int)] = []
@@ -152,6 +157,7 @@ final class Viewer {
                 return
             }
             theme = resolveTheme()
+            ready = true
             needsReload = true
             kick()
         }
@@ -543,6 +549,9 @@ final class Viewer {
     }
 
     private func work() async {
+        // Work queued during startup (a resize, a file change, a key) waits
+        // here and runs once start() sets `ready`.
+        guard ready else { return }
         while true {
             if needsReload {
                 needsReload = false

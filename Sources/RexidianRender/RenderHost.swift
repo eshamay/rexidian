@@ -28,12 +28,14 @@ public final class RenderHost: NSObject, WKNavigationDelegate, WKScriptMessageHa
         case loadFailed(String)
         case badResult(String)
         case snapshotFailed
+        case javaScript(String)
 
         public var description: String {
             switch self {
             case let .loadFailed(s): "couldn't load the web core: \(s)"
             case let .badResult(s): "unexpected result from the web core: \(s)"
             case .snapshotFailed: "snapshot failed"
+            case let .javaScript(s): "the web core threw: \(s)"
             }
         }
     }
@@ -81,12 +83,24 @@ public final class RenderHost: NSObject, WKNavigationDelegate, WKScriptMessageHa
         let args = try JSONSerialization.data(withJSONObject: [markdown, request])
         let argList = String(decoding: args, as: UTF8.self).dropFirst().dropLast()
         let js = "JSON.stringify(window.rexidian.render(\(argList)))"
-        guard let json = try await webView.evaluateJavaScript(js) as? String,
+        guard let json = try await evaluate(js) as? String,
               let obj = try JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any],
               let height = obj["height"] as? Double, let width = obj["width"] as? Double,
               let generation = obj["generation"] as? Int
         else { throw HostError.badResult("render") }
         return RenderResult(height: height, width: width, generation: generation)
+    }
+
+    /// Runs `js`. When the page throws, the error carries the JavaScript
+    /// exception's message and line, not just "A JavaScript exception occurred".
+    private func evaluate(_ js: String) async throws -> Any? {
+        do {
+            return try await webView.evaluateJavaScript(js)
+        } catch let error as NSError {
+            guard let message = error.userInfo["WKJavaScriptExceptionMessage"] as? String else { throw error }
+            let line = (error.userInfo["WKJavaScriptExceptionLineNumber"] as? NSNumber).map { " (line \($0))" } ?? ""
+            throw HostError.javaScript(message + line)
+        }
     }
 
     /// Makes the page at least `css` pixels tall, so a snapshot band that ends
