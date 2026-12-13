@@ -1,0 +1,71 @@
+name: Bug report
+description: Something renders wrong, a key or tap doesn't work, or Rexidian fails.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. For security problems, use the Security tab instead (see SECURITY.md).
+  - type: input
+    id: rexidian-version
+    attributes:
+      label: Rexidian version
+      description: Output of `rexidian --version`
+      placeholder: "0.1.1"
+    validations:
+      required: true
+  - type: input
+    id: rex-version
+    attributes:
+      label: Rex version
+      description: Rex server version and app version, if you know them
+      placeholder: "Rex 1.0.1"
+    validations:
+      required: true
+  - type: input
+    id: macos-version
+    attributes:
+      label: macOS version
+      placeholder: "macOS 26.1"
+    validations:
+      required: true
+  - type: dropdown
+    id: client
+    attributes:
+      label: Where did you see it?
+      multiple: true
+      options:
+        - Rex for Mac
+        - Rex for iPad
+        - --export-png
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open a note containing ...
+        2. Press ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected, and what happened instead
+      description: A screenshot, or how Obsidian shows the same note, helps.
+    validations:
+      required: true
+  - type: textarea
+    id: note
+    attributes:
+      label: Sample note
+      description: The smallest Markdown that shows the problem.
+      render: markdown
+  - type: textarea
+    id: log
+    attributes:
+      label: Log output
+      description: Run with `--log /tmp/rexidian.log` and paste the relevant lines.
+      render: text

@@ -87,6 +87,10 @@ make run      # open fixtures/obsidian-sample.md
 
 `rexidian FILE --export-png out.png` renders a whole note to a PNG without a terminal. The screenshots above were made that way.
 
+## Contributing
+
+Bug reports, ideas, and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) covers setup, the project's rules, and how pull requests are reviewed and merged. Ask questions in [Discussions](https://github.com/eshamay/rexidian/discussions), and report security problems privately as described in [SECURITY.md](SECURITY.md). Everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md).
+
 ## License
 
 MIT; see [LICENSE](LICENSE). Bundled third-party code and its licenses are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
