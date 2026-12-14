@@ -15,6 +15,8 @@ Changes that aren't released yet go under **Unreleased** at the top. When a vers
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-13
+
 ### Added
 
 - The Open Markdown picker (`alt+cmd+m`) accepts a typed path: any file, such as `/tmp/a.md`, `~/notes/b.md`, or `../c.md` (relative to the folder being listed), or a folder, which lists the Markdown files below it. `rex do rexidian_open file=…` accepts `~` and relative paths too.
@@ -48,6 +50,7 @@ First release: a read-only Markdown viewer for Rex panes, styled like Obsidian's
 - **Rex integration:** a Lua action with an `alt+cmd+m` file picker that opens notes in a split, and an `mdv` shell helper.
 - **Export:** `--export-png` renders a whole note to a PNG without a terminal.
 
-[Unreleased]: https://github.com/eshamay/rexidian/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/eshamay/rexidian/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/eshamay/rexidian/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/eshamay/rexidian/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/eshamay/rexidian/releases/tag/v0.1.0
