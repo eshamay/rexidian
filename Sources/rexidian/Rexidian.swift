@@ -18,7 +18,7 @@ struct Rexidian: ParsableCommand {
         Click links, callout titles, and the arrows in the top row; drag, or double/triple click, to select. \
         The view reloads by itself when the file changes. Full list: docs/usage.md.
         """,
-        version: "0.1.1"
+        version: "0.2.0"
     )
 
     enum Theme: String, ExpressibleByArgument, CaseIterable, Sendable {

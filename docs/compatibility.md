@@ -16,6 +16,8 @@ Each client reports its own pane size in cells and pixels, for example 11×21 px
 
 Checked on both devices: the look of the reading view in light and dark, scrolling (keys, wheel, trackpad, finger), zoom, the theme switch, live reload, callout folding, links and back/forward, selection and copy, the outline, and search.
 
+Rexidian 0.2.0 was tested on the same setup. Its new features (typed paths in the picker, the back/forward header, and Left / Right) were tried on the Mac, not yet on the iPad.
+
 ## Requirements
 
 - **The Rex server must run on a Mac.** Rexidian renders with WebKit (WKWebView) on the machine where it runs, which is the Rex server host. macOS 14 or later.
