@@ -62,6 +62,7 @@ You can also run `rexidian note.md` in any Rex pane, or `rexidian` alone to star
 | `y` | Copy the selection again |
 | Left / Backspace / `[`, Right / `]`, or the arrows at the top left | Back and forward between notes |
 | `t`, `+` / `-` / `0` | Light or dark theme, text size |
+| `?` | Show every key |
 | `q` | Quit |
 
 On the iPad, double tap selects a word, triple tap a paragraph, and later taps extend the selection. The full list of keys, gestures, and options is in [docs/usage.md](docs/usage.md). The Mac and iPad setups it was tested on, and known limits, are in [docs/compatibility.md](docs/compatibility.md).

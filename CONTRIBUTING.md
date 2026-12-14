@@ -44,6 +44,7 @@ These keep Rexidian working in Rex, especially on the iPad, and keep it looking 
 - **Follow the design rules in [docs/architecture.md](docs/architecture.md#design-rules).** They come from measuring Rex: never clear the screen with ED 2 while images are stored, scroll by placing crops instead of sending new images, keep tiles small and under the image budget, use fresh image ids for each layout, and don't use `requestAnimationFrame` or CSS transitions in the page. Comments that cite S1–S8 refer to the measurements in that doc.
 - **Styling matches Obsidian's default theme.** Values in `web/src/styles/obsidian.css` and `Sources/RexidianTerminal/ObsidianPalette.swift` copy Obsidian's own. When you change or add one, say in the PR where it came from: the Obsidian version, and the selector or CSS variable. Don't change a value just because it looks better.
 - **Strict checking stays on.** Swift builds with Swift 6 strict concurrency, and TypeScript with strict `tsc` settings. Fix warnings rather than silencing them.
+- **Keys are listed in two places.** When you add or change a key or gesture, update `Sources/RexidianTerminal/KeyHelp.swift` (the `?` screen) and the tables in [docs/usage.md](docs/usage.md) in the same PR. `KeyHelpTests` fails when a reading-view key is missing from `KeyHelp`.
 - **New dependencies need an issue first.** Everything in `web/` is bundled into the page, so each package adds size and a license to track. A new runtime dependency also needs an entry in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Tests

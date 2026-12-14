@@ -125,6 +125,9 @@ final class Viewer {
 
     // Picker: Ctrl-O, or the first screen when started without a note.
     private var picker: PathPicker?
+
+    // Help: `?` or the header's `?` shows every key, over the note or the outline.
+    private var help: HelpScreen?
     private var completer: PathCompleter?
     /// The matches the picker shows, in its order.
     private var pickerMatches: [PathMatch] = []
@@ -430,12 +433,15 @@ final class Viewer {
         let page = max(1, (layout?.rows ?? size.rows) - 1)
         for event in events {
             if picker != nil, handlePicker(event) { continue }
+            if help != nil, handleHelp(event) { continue }
             if outline != nil, handleOutline(event) { continue }
             if searchBar != nil, handleSearchBar(event) { continue }
             switch event {
             case let .key(key):
+                // When a key changes here, update KeyHelp (and docs/usage.md) to match.
                 switch key {
                 case .character("q"), .control("c"), .control("q"): quit()
+                case .character("?"): openHelp()
                 case .character("o"): needsOpenOutline = true
                 case .control("o"):
                     openPicker(base: currentFile?.deletingLastPathComponent()
@@ -729,9 +735,10 @@ final class Viewer {
         // The header's arrows. Every click counts, so a quick double click goes back twice.
         if y < headerPixels {
             let cellWidth = Double(size.pixelWidth) / Double(max(1, size.columns))
-            switch NavHeader.hit(column: Int(Double(x) / cellWidth) + 1) {
+            switch NavHeader.hit(column: Int(Double(x) / cellWidth) + 1, columns: size.columns) {
             case .back?: goBack()
             case .forward?: goForward()
+            case .help?: openHelp()
             case nil: break
             }
             return
@@ -897,6 +904,10 @@ final class Viewer {
     private func draw() async {
         if picker != nil {
             drawPicker()
+            return
+        }
+        if help != nil {
+            drawHelp()
             return
         }
         if outline != nil {
@@ -1172,8 +1183,10 @@ final class Viewer {
         let page = OutlineList.listRows(rows)
         switch event {
         case let .key(key):
+            // When a key changes here, update KeyHelp (and docs/usage.md) to match.
             switch key {
             case .control("c"), .control("q"): quit()
+            case .character("?"): openHelp(); return true
             case .escape, .character("o"), .character("q"): closeOutline(); return true
             case .enter, .character("l"): jumpToHeading(list.selected); return true
             case .character("j"), .down, .control("n"), .tab: list.move(1, rows: rows)
@@ -1201,6 +1214,62 @@ final class Viewer {
         if list != outline {
             outline = list
             drawOutline()
+        }
+        return true
+    }
+
+    // MARK: help
+
+    private func openHelp() {
+        help = HelpScreen(title: "Keys · Rexidian \(Rexidian.configuration.version)")
+        log("help")
+        drawHelp()
+    }
+
+    /// Hides the tiles (their images stay stored) and draws the key list over the pane.
+    private func drawHelp() {
+        guard var screen = help else { return }
+        screen.clamp(rows: size.rows, columns: size.columns)  // after a resize
+        help = screen
+        var frame = SyncOutput.begin
+        for tile in placedTiles { frame += Kitty.deletePlacements(id: idBase + UInt32(tile)).encoded }
+        placedTiles.removeAll()
+        searchBarDrawn = false  // every row is painted over
+        frame += Control.cursorHide + screen.render(columns: size.columns, rows: size.rows, palette: palette)
+        frame += SyncOutput.end
+        writeOut(frame)
+        // Erase the text when the note comes back.
+        messageRows = size.rows
+    }
+
+    private func closeHelp() {
+        help = nil
+        needsDraw = true  // the outline, if it was open, or the note
+    }
+
+    /// Handles one event while the help is open. Returns false for events it
+    /// leaves to the normal path (terminal replies).
+    private func handleHelp(_ event: InputEvent) -> Bool {
+        guard var screen = help else { return false }
+        switch event {
+        case let .key(key):
+            if key == .control("c") || key == .control("q") { quit() }
+            switch screen.handle(key, rows: size.rows, columns: size.columns) {
+            case .close: closeHelp(); return true
+            case .scrolled: help = screen; drawHelp()
+            case .none: break
+            }
+        case let .wheel(lines, _, _):
+            screen.scroll(lines, rows: size.rows, columns: size.columns)
+            help = screen
+            drawHelp()
+        case .mouse, .drag:
+            // A click or tap anywhere closes it.
+            if case .click? = gesture.handle(event, scrollPixels: 0) { closeHelp() }
+        case .paste:
+            break
+        case .kittyReply, .backgroundColor:
+            return false
         }
         return true
     }

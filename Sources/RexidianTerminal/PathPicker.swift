@@ -55,6 +55,7 @@ public struct PathPicker: Equatable, Sendable {
 
     public mutating func handle(_ key: Key, rows: Int) -> Outcome {
         let visible = Self.listRows(rows)
+        // When a key changes here, update KeyHelp (and docs/usage.md) to match.
         switch key {
         case let .character(c):
             text.append(c)

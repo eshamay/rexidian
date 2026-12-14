@@ -21,11 +21,22 @@ import Testing
     }
 
     @Test func hitTargets() {
-        #expect(NavHeader.hit(column: 0) == nil)
-        for c in 1...3 { #expect(NavHeader.hit(column: c) == .back) }
-        for c in 4...6 { #expect(NavHeader.hit(column: c) == .forward) }
-        #expect(NavHeader.hit(column: 7) == nil)
-        #expect(NavHeader.hit(column: 80) == nil)
+        #expect(NavHeader.hit(column: 0, columns: 80) == nil)
+        for c in 1...3 { #expect(NavHeader.hit(column: c, columns: 80) == .back) }
+        for c in 4...6 { #expect(NavHeader.hit(column: c, columns: 80) == .forward) }
+        #expect(NavHeader.hit(column: 7, columns: 80) == nil)
+        #expect(NavHeader.hit(column: 77, columns: 80) == nil)
+        for c in 78...80 { #expect(NavHeader.hit(column: c, columns: 80) == .help) }
+        #expect(NavHeader.hit(column: 81, columns: 80) == nil)
+    }
+
+    @Test func helpButtonOnTheRightUnlessNarrow() {
+        let header = NavHeader(canGoBack: false, canGoForward: false, title: "Note")
+        #expect(Self.plain(header.render(columns: 40, palette: .light)).hasSuffix(" ? "))
+        #expect(Self.plain(header.render(columns: 16, palette: .light)).hasSuffix(" ? "))
+        #expect(!Self.plain(header.render(columns: 15, palette: .light)).contains("?"))
+        #expect(NavHeader.hit(column: 15, columns: 15) == nil)
+        #expect(NavHeader.hit(column: 16, columns: 16) == .help)
     }
 
     @Test func rendersExactlyThePaneWidth() {

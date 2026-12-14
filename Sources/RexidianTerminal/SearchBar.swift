@@ -25,6 +25,7 @@ public struct SearchBar: Equatable, Sendable {
     }
 
     public mutating func handle(_ key: Key) -> Outcome {
+        // When a key changes here, update KeyHelp (and docs/usage.md) to match.
         switch key {
         case let .character(c):
             query.append(c)
