@@ -44,9 +44,9 @@ To open notes from a key binding, add this line to `~/.config/rex/init.lua`, usi
 dofile("/path/to/rexidian/rex/rexidian.lua")
 ```
 
-Then run `rex config reload`. **Option-Command-M** (`alt+cmd+m`) now opens a picker of the Markdown files under the focused pane's folder, and shows the one you pick in a split on the right. If you installed with a different `PREFIX`, change `VIEWER` near the top of `rex/rexidian.lua`.
+Then run `rex config reload`. **Option-Command-M** (`alt+cmd+m`) now opens a split on the right with a picker on the focused pane's folder. Type a path, or part of a note's name, and the list follows your typing; Enter opens the note in that split. If you installed with a different `PREFIX`, change `VIEWER` near the top of `rex/rexidian.lua`.
 
-You can also run `rexidian note.md` in any Rex pane.
+You can also run `rexidian note.md` in any Rex pane, or `rexidian` alone to start with the picker.
 
 ## Using it
 
@@ -57,6 +57,7 @@ You can also run `rexidian note.md` in any Rex pane.
 | `g` / `G` | Top, bottom |
 | `o` | Outline: jump to a heading |
 | `/`, then `n` / `N` | Search, next and previous match |
+| Ctrl-O | Open another note with the picker |
 | Drag, double click, triple click | Select text (copied when you let go) |
 | `y` | Copy the selection again |
 | Left / Backspace / `[`, Right / `]`, or the arrows at the top left | Back and forward between notes |

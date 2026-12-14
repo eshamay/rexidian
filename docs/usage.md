@@ -4,8 +4,10 @@
 
 | How | What it does |
 |---|---|
-| **Option-Command-M** (`alt+cmd+m`) | Needs `rex/rexidian.lua` loaded from `~/.config/rex/init.lua` (see the README). Lists the Markdown files up to four folders below the focused pane's working folder, skipping `.git`, `.obsidian`, and `node_modules`. Or type a path and choose **Use "…"**: any file (`/tmp/a.md`, `~/notes/b.md`, `../c.md`; relative paths start at the folder being listed), or a folder to list the files below it (`..` goes up). The file opens in a new split on the right. |
-| `rexidian note.md` | Shows the note in the current pane. Press `q` to return to the shell. |
+| **Option-Command-M** (`alt+cmd+m`) | Needs `rex/rexidian.lua` loaded from `~/.config/rex/init.lua` (see the README). Opens a split on the right that starts with the picker (see below) on the focused pane's working folder. |
+| `rexidian note.md` | Shows the note in the current pane. Press `q` to return to the shell. `.md` may be left off. |
+| `rexidian` or `rexidian FOLDER` | Starts with the picker on the current folder, or on `FOLDER`. |
+| Ctrl-O | While reading a note: opens the picker on the note's folder. The note you pick replaces this one, and Left goes back. |
 | `mdv note.md` | After `source /path/to/rexidian/rex/mdv.sh` in your shell's rc file: opens the note in a split to the right of the current pane. `mdv note.md --ratio 0.4` sets the split size. |
 | `rex do rexidian_open file=/abs/path/note.md` | Runs the Lua action without the picker, for scripts and other key bindings. The path may start with `~` or be relative to the focused pane's working folder. |
 
@@ -27,6 +29,7 @@ The top row is a header, like Obsidian's: back and forward arrows on the left an
 | `g`, Home / `G`, End | Top / bottom of the note |
 | `o` | Open the outline (see below) |
 | `/` | Search (see below) |
+| Ctrl-O | Open another note with the picker (see below) |
 | `n` / `N` | Next / previous search match |
 | `y` | Copy the selected text |
 | Esc | Clear the selection and the search highlights |
@@ -65,6 +68,22 @@ Repeated keys are applied together, so holding `j` scrolls smoothly.
 | Esc | Close the box and clear the highlights |
 
 A match can run across bold, italic, or a link, but not from one paragraph into the next. Text inside folded callouts isn't matched.
+
+### Picker
+
+The picker lists folders and Markdown files and updates on every key you type. Other files don't appear, but you can type a path to any readable file and press Enter.
+
+- **A path** (text that starts with `/`, `~/`, or `.`, or contains `/`) lists that folder: `/tm` shows `tmp/`, and `/tmp/notes/` shows what's in `/tmp/notes`. Names are matched from the start, ignoring case, and folders come first. Relative paths start at the picker's folder. Hidden files and folders appear once you type a `.`.
+- **Other text** searches the notes up to four folders below the picker's folder (skipping hidden folders and `node_modules`). The letters you type must appear in order, and matches at the start of a word come first: `mtg` finds `notes/2026/Meeting Notes.md`.
+
+| Key | Action |
+|---|---|
+| Typing, paste, Backspace | Edit the text |
+| Ctrl-U / Ctrl-W | Clear the text / delete the last part of the path |
+| Up, Down, Ctrl-P, Ctrl-N, Page Up, Page Down, mouse wheel | Move the selection |
+| Tab | Complete the selected entry: a folder lists its contents, a note fills in its path |
+| Enter, or click or tap an entry | Open the selected note, or go into the selected folder. With nothing listed, open the typed path (`.md` may be left off) |
+| Esc | Close the picker and go back to the note. If no note is open yet, quit |
 
 ## Mouse and touch
 

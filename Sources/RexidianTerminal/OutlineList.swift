@@ -21,14 +21,15 @@ public struct OutlineList: Equatable, Sendable {
 
     public var title: String
     public private(set) var items: [Item]
-    public private(set) var selected: Int
+    private var list: ListSelection
+    public var selected: Int { list.selected }
     /// Index of the first item shown.
-    public private(set) var top = 0
+    public var top: Int { list.top }
 
     public init(title: String, items: [Item], selected: Int = 0) {
         self.title = title
         self.items = items
-        self.selected = items.isEmpty ? 0 : min(max(0, selected), items.count - 1)
+        list = ListSelection(count: items.count, selected: selected)
     }
 
     /// Heading rows that fit in a pane of `rows` rows.
@@ -37,36 +38,26 @@ public struct OutlineList: Equatable, Sendable {
     /// Replaces the headings (after a re-render), keeping the selection where it was if it still exists.
     public mutating func update(items: [Item]) {
         self.items = items
-        selected = items.isEmpty ? 0 : min(selected, items.count - 1)
-        top = min(top, max(0, items.count - 1))
+        list.update(count: items.count)
     }
 
     /// Moves the selection by `delta` and scrolls so it stays visible.
     public mutating func move(_ delta: Int, rows: Int) {
-        guard !items.isEmpty else { return }
-        selected = min(max(0, selected + delta), items.count - 1)
-        reveal(rows: rows)
+        list.move(delta, visible: Self.listRows(rows))
     }
 
     public mutating func select(_ index: Int, rows: Int) {
-        guard !items.isEmpty else { return }
-        selected = min(max(0, index), items.count - 1)
-        reveal(rows: rows)
+        list.select(index, visible: Self.listRows(rows))
     }
 
     /// Scrolls just enough to show the selection.
     public mutating func reveal(rows: Int) {
-        let visible = Self.listRows(rows)
-        if selected < top { top = selected }
-        if selected >= top + visible { top = selected - visible + 1 }
-        top = min(top, max(0, items.count - visible))
+        list.reveal(visible: Self.listRows(rows))
     }
 
     /// The item drawn at pane `row`, if any.
     public func item(atRow row: Int, rows: Int) -> Int? {
-        let index = top + (row - 2)
-        guard row >= 2, row <= Self.listRows(rows) + 1, index >= 0, index < items.count else { return nil }
-        return index
+        list.index(atListRow: row - 2, visible: Self.listRows(rows))
     }
 
     /// The text of each pane row, already padded or cut to `columns` cells.
