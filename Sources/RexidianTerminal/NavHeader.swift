@@ -1,12 +1,13 @@
 import Foundation
 
 /// The header on the pane's top row, like Obsidian's view header: back and
-/// forward arrows on the left and the note's name in the middle.
+/// forward arrows on the left, the note's name in the middle, and `?` (the
+/// key list) on the right.
 ///
 /// The note is drawn as kitty images, which cover terminal text, so the header
 /// gets a row of its own and the note starts on row 2.
 public struct NavHeader: Equatable, Sendable {
-    public enum Hit: Equatable, Sendable { case back, forward }
+    public enum Hit: Equatable, Sendable { case back, forward, help }
 
     /// Rows the header takes at the top of the pane.
     public static let rows = 1
@@ -23,11 +24,15 @@ public struct NavHeader: Equatable, Sendable {
         self.title = title
     }
 
-    /// The arrow at a 1-based column, if any.
-    public static func hit(column: Int) -> Hit? {
+    /// Narrower panes have no title and no `?` button, only the arrows.
+    static func hasHelpButton(columns: Int) -> Bool { columns >= 4 * buttonWidth + 4 }
+
+    /// The button at a 1-based column of a pane `columns` wide, if any.
+    public static func hit(column: Int, columns: Int) -> Hit? {
         switch column {
         case 1...buttonWidth: return .back
         case (buttonWidth + 1)...(2 * buttonWidth): return .forward
+        case (columns - buttonWidth + 1)...columns where hasHelpButton(columns: columns): return .help
         default: return nil
         }
     }
@@ -46,7 +51,8 @@ public struct NavHeader: Equatable, Sendable {
         } else {
             body = TextRow.fit(clean, width)
         }
-        return body + String(repeating: " ", count: 2 * buttonWidth)
+        // The right margin matches the arrows, so the title is centered; `?` goes in its last cells.
+        return body + String(repeating: " ", count: buttonWidth)
     }
 
     /// Draws the header on row 1, exactly `columns` cells wide. Leaves the cursor on row 1.
@@ -62,6 +68,7 @@ public struct NavHeader: Equatable, Sendable {
             (" ← ", color(canGoBack)),
             (" → ", color(canGoForward)),
             (Self.titleCells(title, columns: columns), TextRow.sgr(fg: palette.muted, bg: palette.background)),
+            (Self.hasHelpButton(columns: columns) ? " ? " : "", color(true)),
         ]
         var out = Control.moveTo(row: 1)
         var left = columns

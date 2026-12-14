@@ -15,6 +15,10 @@ Changes that aren't released yet go under **Unreleased** at the top. When a vers
 
 ## [Unreleased]
 
+### Added
+
+- `?` shows every key and gesture, grouped by reading, notes, outline, search, picker, and mouse and touch. The `?` at the right end of the top row opens it too, so it works on the iPad without a keyboard. Scroll with the usual keys or the wheel, and close it with `?`, Esc, `q`, or a tap.
+
 ## [0.3.0] - 2026-12-13
 
 ### Added

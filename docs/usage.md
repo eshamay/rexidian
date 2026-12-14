@@ -13,7 +13,7 @@
 
 The view reloads by itself when the file changes on disk.
 
-The top row is a header, like Obsidian's: back and forward arrows on the left and the note's name in the middle. An arrow is dimmed when there's no note to go back or forward to.
+The top row is a header, like Obsidian's: back and forward arrows on the left, the note's name in the middle, and `?` on the right, which shows every key. An arrow is dimmed when there's no note to go back or forward to.
 
 ## Keys
 
@@ -38,6 +38,7 @@ The top row is a header, like Obsidian's: back and forward arrows on the left an
 | `r` | Reload the file |
 | `t` | Switch between the light and dark themes |
 | `+` or `=` / `-` / `0` | Larger text / smaller text / default size |
+| `?` | Show every key and gesture (see below) |
 | `q`, Ctrl-C, Ctrl-Q | Quit |
 
 Repeated keys are applied together, so holding `j` scrolls smoothly.
@@ -53,6 +54,7 @@ Repeated keys are applied together, so holding `j` scrolls smoothly.
 | `g`, Home / `G`, End | First / last heading |
 | Mouse wheel | Move the selection |
 | Enter or `l`, or click or tap a heading | Jump to that heading |
+| `?` | Show every key and gesture |
 | Esc, `o`, `q`, or click anywhere off the list | Close the outline |
 
 ### Search
@@ -68,6 +70,15 @@ Repeated keys are applied together, so holding `j` scrolls smoothly.
 | Esc | Close the box and clear the highlights |
 
 A match can run across bold, italic, or a link, but not from one paragraph into the next. Text inside folded callouts isn't matched.
+
+### Key list
+
+`?`, or a click or tap on `?` at the right end of the top row, replaces the pane with a list of every key and gesture, grouped as on this page. On a narrow pane each key goes on its own line with its action under it.
+
+| Key | Action |
+|---|---|
+| `j` / `k`, Up / Down, Space / `b`, Page Down / Page Up, `d` / `u`, `g` / `G`, mouse wheel | Scroll the list |
+| `?`, Esc, `q`, or click or tap anywhere | Close it and go back to the note or the outline |
 
 ### Picker
 
@@ -92,6 +103,7 @@ The picker lists folders and Markdown files and updates on every key you type. O
 | Scroll | Wheel or trackpad | Drag with one finger |
 | Follow a link | Click | Tap |
 | Back or forward between notes | Click an arrow at the top left | Tap an arrow at the top left |
+| Show every key | Click `?` at the top right | Tap `?` at the top right |
 | Fold or unfold a callout | Click its title | Tap its title |
 | Select text | Drag, then let go to copy | — (Rex for iPad doesn't pass finger drags to programs) |
 | Select a word | Double click | Double tap |

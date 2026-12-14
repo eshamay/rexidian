@@ -13,12 +13,10 @@ struct Rexidian: ParsableCommand {
         discussion: """
         With a folder, or nothing, it starts with a picker: type a path or part of a note's name, \
         Tab completes, Enter opens. Ctrl-O opens the picker from a note. \
-        Keys: j/k or arrows scroll a line, space/b a page, d/u half a page, g/G top/bottom, \
-        o shows the outline, / searches (n/N next/previous), y copies the selection, \
-        Esc clears the selection and search, Left/Backspace/[ and Right/] go back and forward, \
-        r reloads, t switches light/dark, +/-/0 zoom, q quits. \
-        Click links, callout titles, and the arrows in the top row; drag, or double/triple click, to select. \
-        The view reloads by itself when the file changes. Full list: docs/usage.md.
+        While reading, press ? (or click ? at the top right) to see every key and gesture. \
+        The main ones: j/k scroll, Left/Right go back and forward between notes, o shows the outline, \
+        / searches, q quits. The view reloads by itself when the file changes. \
+        Full list: docs/usage.md.
         """,
         version: "0.3.0"
     )
