@@ -15,6 +15,8 @@ Changes that aren't released yet go under **Unreleased** at the top. When a vers
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-13
+
 ### Added
 
 - A picker drawn in the pane that updates on every key: type a path and it lists that folder (`/tm` shows `tmp/`, `/tmp/notes/` shows its folders and notes), or type part of a note's name to search the notes below the folder. Tab completes, Enter opens, and a click or tap opens an entry. It lists only folders and Markdown files.
@@ -60,7 +62,8 @@ First release: a read-only Markdown viewer for Rex panes, styled like Obsidian's
 - **Rex integration:** a Lua action with an `alt+cmd+m` file picker that opens notes in a split, and an `mdv` shell helper.
 - **Export:** `--export-png` renders a whole note to a PNG without a terminal.
 
-[Unreleased]: https://github.com/eshamay/rexidian/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/eshamay/rexidian/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/eshamay/rexidian/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/eshamay/rexidian/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/eshamay/rexidian/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/eshamay/rexidian/releases/tag/v0.1.0
