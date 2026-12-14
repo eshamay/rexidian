@@ -68,6 +68,16 @@ local function path_kind(path)
   return nil
 end
 
+-- Like path_kind, but as in Obsidian a note can be named without ".md".
+-- Returns the kind and the path that has it.
+local function resolve(path)
+  local kind = path_kind(path)
+  if kind == nil and not path:match("%.[^/]*$") and path_kind(path .. ".md") == "file" then
+    return "file", path .. ".md"
+  end
+  return kind, path
+end
+
 local function parent_dir(path)
   local dir = path:match("^(.*)/[^/]*$")
   if dir == nil or dir == "" then return "/" end
@@ -122,7 +132,8 @@ local function choose_file(dir)
     title, value = nil, nil
     local path = expand(choice.text, dir)
     if path ~= nil then
-      local kind = path_kind(path)
+      local kind
+      kind, path = resolve(path)
       if kind == "file" then
         return path
       elseif kind == "dir" then
@@ -147,8 +158,10 @@ rex.action{
     local cwd = focused_cwd(ctx)
     local file
     if args.file then
+      local kind
       file = expand(args.file, cwd)
-      if file == nil or path_kind(file) ~= "file" then
+      if file ~= nil then kind, file = resolve(file) end
+      if kind ~= "file" then
         error("Can't read " .. tostring(file or args.file), 0)
       end
     else

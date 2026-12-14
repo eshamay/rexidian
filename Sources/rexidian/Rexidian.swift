@@ -57,7 +57,12 @@ struct Rexidian: ParsableCommand {
     }
 
     func run() throws {
-        let url = URL(fileURLWithPath: file).standardizedFileURL
+        var url = URL(fileURLWithPath: file).standardizedFileURL
+        // As in Obsidian, a note can be named without its extension.
+        if !FileManager.default.isReadableFile(atPath: url.path), url.pathExtension.isEmpty {
+            let note = url.appendingPathExtension("md")
+            if FileManager.default.isReadableFile(atPath: note.path) { url = note }
+        }
         guard FileManager.default.isReadableFile(atPath: url.path) else {
             throw ValidationError("Can't read \(file)")
         }
