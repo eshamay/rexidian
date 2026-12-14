@@ -11,6 +11,8 @@ struct Rexidian: ParsableCommand {
         commandName: "rexidian",
         abstract: "View Markdown in a Rex pane the way Obsidian's Reading view shows it.",
         discussion: """
+        With a folder, or nothing, it starts with a picker: type a path or part of a note's name, \
+        Tab completes, Enter opens. Ctrl-O opens the picker from a note. \
         Keys: j/k or arrows scroll a line, space/b a page, d/u half a page, g/G top/bottom, \
         o shows the outline, / searches (n/N next/previous), y copies the selection, \
         Esc clears the selection and search, Left/Backspace/[ and Right/] go back and forward, \
@@ -25,8 +27,9 @@ struct Rexidian: ParsableCommand {
         case auto, light, dark
     }
 
-    @Argument(help: "The Markdown file to show.", completion: .file(extensions: ["md", "markdown"]))
-    var file: String
+    @Argument(help: "The Markdown file to show, or a folder to pick one from (default: the current folder).",
+              completion: .file())
+    var file: String?
 
     @Option(help: "Color theme. auto follows the terminal background (OSC 11).")
     var theme: Theme = .auto
@@ -57,14 +60,16 @@ struct Rexidian: ParsableCommand {
     }
 
     func run() throws {
-        var url = URL(fileURLWithPath: file).standardizedFileURL
+        let given = URL(fileURLWithPath: file ?? FileManager.default.currentDirectoryPath).standardizedFileURL
+        var isDir: ObjCBool = false
+        let isFolder = FileManager.default.fileExists(atPath: given.path, isDirectory: &isDir) && isDir.boolValue
         // As in Obsidian, a note can be named without its extension.
-        if !FileManager.default.isReadableFile(atPath: url.path), url.pathExtension.isEmpty {
-            let note = url.appendingPathExtension("md")
-            if FileManager.default.isReadableFile(atPath: note.path) { url = note }
+        let note = isFolder ? nil : PathCompleter.resolveNote(given)
+        guard isFolder || note != nil else {
+            throw ValidationError("Can't read \(file ?? given.path)")
         }
-        guard FileManager.default.isReadableFile(atPath: url.path) else {
-            throw ValidationError("Can't read \(file)")
+        if exportPng != nil && note == nil {
+            throw ValidationError("--export-png needs a Markdown file, not a folder")
         }
         guard let index = WebCore.indexURL() else {
             throw ValidationError("Can't find the web core (index.html). Build it with `make web`, or set REXIDIAN_WEB_DIR.")
@@ -76,15 +81,16 @@ struct Rexidian: ParsableCommand {
         MainActor.assumeIsolated {
             let app = NSApplication.shared
             app.setActivationPolicy(.prohibited)
-            if let exportPng {
-                let exporter = Exporter(file: url, indexURL: index, output: URL(fileURLWithPath: exportPng),
+            if let exportPng, let note {
+                let exporter = Exporter(file: note, indexURL: index, output: URL(fileURLWithPath: exportPng),
                                         cssWidth: Double(exportWidth), scale: exportScale,
                                         theme: theme == .dark ? "dark" : "light",
                                         inlineTitle: title)
                 Self.keepAlive = exporter
                 exporter.start()
             } else {
-                let viewer = Viewer(options: .init(file: url, theme: theme, inlineTitle: title, zoom: zoom,
+                let viewer = Viewer(options: .init(file: note, pickFolder: isFolder ? given : nil,
+                                                   theme: theme, inlineTitle: title, zoom: zoom,
                                                    transport: noSharedMemory ? .pngFile : .sharedMemory,
                                                    logURL: log.map { URL(fileURLWithPath: $0) }),
                                     indexURL: index)

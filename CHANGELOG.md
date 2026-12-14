@@ -15,6 +15,16 @@ Changes that aren't released yet go under **Unreleased** at the top. When a vers
 
 ## [Unreleased]
 
+### Added
+
+- A picker drawn in the pane that updates on every key: type a path and it lists that folder (`/tm` shows `tmp/`, `/tmp/notes/` shows its folders and notes), or type part of a note's name to search the notes below the folder. Tab completes, Enter opens, and a click or tap opens an entry. It lists only folders and Markdown files.
+- Ctrl-O opens the picker while reading. The note you pick replaces the current one, and Left goes back to it.
+- `rexidian` with no file, or with a folder, starts with the picker.
+
+### Changed
+
+- Option-Command-M (`alt+cmd+m`) opens the split straight into Rexidian's picker instead of Rex's command palette. `rex do rexidian_open file=…` still opens a file directly.
+
 ## [0.2.0] - 2026-12-13
 
 ### Added

@@ -18,7 +18,9 @@ import RexidianTerminal
 @MainActor
 final class Viewer {
     struct Options {
-        var file: URL
+        /// The note to show, or nil to start with the picker on `pickFolder`.
+        var file: URL?
+        var pickFolder: URL?
         var theme: Rexidian.Theme
         var inlineTitle: Bool
         var zoom: Double
@@ -41,7 +43,8 @@ final class Viewer {
     private var messageRows = 0
 
     // Document state
-    private var currentFile: URL
+    /// The note shown, or nil before the first one is picked.
+    private var currentFile: URL?
     /// Notes visited before (Backspace) and after (]) the current one, with their scroll rows.
     private var backStack: [(URL, Int)] = []
     private var forwardStack: [(URL, Int)] = []
@@ -120,6 +123,14 @@ final class Viewer {
     /// The bar was drawn on the bottom row, which must be erased once it closes.
     private var searchBarDrawn = false
 
+    // Picker: Ctrl-O, or the first screen when started without a note.
+    private var picker: PathPicker?
+    private var completer: PathCompleter?
+    /// The matches the picker shows, in its order.
+    private var pickerMatches: [PathMatch] = []
+    /// The completer whose search index is being built, if any.
+    private var indexingFor: PathCompleter?
+
     // Header: back and forward arrows and the note name on the top row.
     // The tiles start below it. A pane too short to spare a row gets none.
     private var headerRows: Int { size.rows >= 3 ? NavHeader.rows : 0 }
@@ -130,7 +141,7 @@ final class Viewer {
     }
     private var header: NavHeader {
         NavHeader(canGoBack: !backStack.isEmpty, canGoForward: !forwardStack.isEmpty,
-                  title: currentFile.lastPathComponent)
+                  title: currentFile?.lastPathComponent ?? "")
     }
 
     init(options: Options, indexURL: URL) {
@@ -146,14 +157,14 @@ final class Viewer {
 
     func start() {
         terminal.enter()
+        let name = currentFile?.lastPathComponent ?? "Rexidian"
         writeOut(Control.alternateScreenOn + Control.cursorHide + Control.mouseOn
-                 + TerminalReport.title(currentFile.lastPathComponent)
-                 + TerminalReport.status(.working, message: currentFile.lastPathComponent))
+                 + TerminalReport.title(name) + TerminalReport.status(.working, message: name))
         var probe = Kitty.query(id: 31).encoded
         if options.theme == .auto { probe += TerminalReport.backgroundQuery }
         writeOut(probe)
         size = TerminalSize.current() ?? size
-        showMessage("Opening \(currentFile.lastPathComponent)…")
+        showMessage(currentFile.map { "Opening \($0.lastPathComponent)…" } ?? "Starting…")
         installSources()
         watchCurrentFile()
 
@@ -171,13 +182,19 @@ final class Viewer {
             }
             theme = resolveTheme()
             ready = true
-            needsReload = true
+            if currentFile == nil {
+                writeOut(TerminalReport.status(.clear))
+                openPicker(base: options.pickFolder ?? URL(fileURLWithPath: FileManager.default.currentDirectoryPath))
+            } else {
+                needsReload = true
+            }
             kick()
         }
     }
 
     private func watchCurrentFile() {
         watcher?.stop()
+        guard let currentFile else { return }
         watcher = FileWatcher(url: currentFile) { [weak self] in
             self?.log("file changed")
             self?.needsReload = true
@@ -189,7 +206,7 @@ final class Viewer {
 
     /// Opens another note in place. The current note and scroll position go on the back stack.
     private func open(_ url: URL, fragment: String?, recordHistory: Bool = true, scrollTo row: Int = 0) {
-        if recordHistory {
+        if recordHistory, let currentFile {
             backStack.append((currentFile, scrollRow))
             forwardStack.removeAll()
         }
@@ -203,18 +220,19 @@ final class Viewer {
     }
 
     private func goBack() {
-        guard let (url, row) = backStack.popLast() else { return }
+        guard let currentFile, let (url, row) = backStack.popLast() else { return }
         forwardStack.append((currentFile, scrollRow))
         open(url, fragment: nil, recordHistory: false, scrollTo: row)
     }
 
     private func goForward() {
-        guard let (url, row) = forwardStack.popLast() else { return }
+        guard let currentFile, let (url, row) = forwardStack.popLast() else { return }
         backStack.append((currentFile, scrollRow))
         open(url, fragment: nil, recordHistory: false, scrollTo: row)
     }
 
     private func follow(href: String, isInternal: Bool) async {
+        guard let currentFile else { return }
         let target = LinkResolver(currentFile: currentFile).resolve(href: href, internal: isInternal)
         log("link \(href) -> \(target)")
         switch target {
@@ -411,6 +429,7 @@ final class Viewer {
         var jump: Int?
         let page = max(1, (layout?.rows ?? size.rows) - 1)
         for event in events {
+            if picker != nil, handlePicker(event) { continue }
             if outline != nil, handleOutline(event) { continue }
             if searchBar != nil, handleSearchBar(event) { continue }
             switch event {
@@ -418,6 +437,9 @@ final class Viewer {
                 switch key {
                 case .character("q"), .control("c"), .control("q"): quit()
                 case .character("o"): needsOpenOutline = true
+                case .control("o"):
+                    openPicker(base: currentFile?.deletingLastPathComponent()
+                        ?? URL(fileURLWithPath: FileManager.default.currentDirectoryPath))
                 case .character("j"), .down, .control("e"), .control("n"), .enter: delta += 1
                 case .character("k"), .up, .control("y"), .control("p"): delta -= 1
                 case .character(" "), .pageDown, .control("f"): delta += page
@@ -635,6 +657,7 @@ final class Viewer {
     }
 
     private func readFile() {
+        guard let currentFile else { return }
         do {
             markdown = try String(contentsOf: currentFile, encoding: .utf8)
         } catch {
@@ -648,6 +671,12 @@ final class Viewer {
               current.rows > 0, current.columns > 0
         else {
             showMessage("Waiting for the pane's pixel size…")
+            return
+        }
+        // Nothing to render before the first note is picked; just follow the pane's size.
+        guard let currentFile else {
+            size = current
+            if picker != nil { drawPicker() }
             return
         }
         let resized = current != size
@@ -866,6 +895,10 @@ final class Viewer {
     }
 
     private func draw() async {
+        if picker != nil {
+            drawPicker()
+            return
+        }
         if outline != nil {
             drawOutline()
             return
@@ -1097,7 +1130,7 @@ final class Viewer {
         // A jump rounds the scroll down, so the heading can sit up to a row below the top.
         let top = Double(layout.pixelY(row: scrollRow + 1))
         let current = outlineHeadings.lastIndex { $0.y * scale <= top } ?? 0
-        var list = OutlineList(title: currentFile.lastPathComponent,
+        var list = OutlineList(title: currentFile?.lastPathComponent ?? "",
                                items: outlineHeadings.map { .init(level: $0.level, text: $0.text) },
                                selected: current)
         list.reveal(rows: size.rows)
@@ -1170,6 +1203,156 @@ final class Viewer {
             drawOutline()
         }
         return true
+    }
+
+    // MARK: picker
+
+    /// Shows the picker over the pane, listing `base`.
+    private func openPicker(base: URL) {
+        completer = PathCompleter(base: base)
+        picker = PathPicker()
+        log("picker at \(base.path), pane \(size.columns)x\(size.rows)@\(size.pixelWidth)x\(size.pixelHeight)")
+        refreshPicker()
+    }
+
+    private func closePicker() {
+        picker = nil
+        completer = nil
+        pickerMatches = []
+        writeOut(Control.cursorHide)
+    }
+
+    /// Finds the matches for the picker's text and draws it.
+    private func refreshPicker(keepSelection: Bool = false) {
+        guard var p = picker, let completer else { return }
+        if completer.needsSearchIndex(for: p.text) {
+            p.emptyText = "Searching…"
+            buildSearchIndex(completer)
+        } else {
+            p.emptyText = "No matches"
+        }
+        pickerMatches = completer.matches(for: p.text)
+        p.update(items: pickerMatches.map { .init(name: $0.name, detail: $0.detail, isFolder: $0.isFolder) },
+                 keepSelection: keepSelection)
+        picker = p
+        drawPicker()
+    }
+
+    /// Lists the notes below the picker's folder off the main thread, then shows the matches.
+    private func buildSearchIndex(_ completer: PathCompleter) {
+        guard indexingFor !== completer else { return }
+        indexingFor = completer
+        let base = completer.base
+        let started = Date()
+        Task {
+            let notes = await Task.detached { PathCompleter.listNotes(under: base) }.value
+            completer.setSearchIndex(notes)
+            if indexingFor === completer { indexingFor = nil }
+            log("search index: \(notes.count) notes in \(Int(Date().timeIntervalSince(started) * 1000)) ms")
+            if self.completer === completer { refreshPicker(keepSelection: true) }
+        }
+    }
+
+    /// Hides the tiles (their images stay stored) and draws the picker over the pane.
+    private func drawPicker() {
+        guard let picker else { return }
+        var frame = SyncOutput.begin
+        for tile in placedTiles { frame += Kitty.deletePlacements(id: idBase + UInt32(tile)).encoded }
+        placedTiles.removeAll()
+        searchBarDrawn = false  // every row is painted over
+        frame += picker.render(columns: size.columns, rows: size.rows, palette: palette)
+        frame += SyncOutput.end
+        writeOut(frame)
+        // Erase the text when the note comes back.
+        messageRows = size.rows
+    }
+
+    /// Handles one event while the picker is open. Returns false for events
+    /// it leaves to the normal path (terminal replies).
+    private func handlePicker(_ event: InputEvent) -> Bool {
+        guard var p = picker else { return false }
+        let rows = size.rows
+        switch event {
+        case let .key(key):
+            if key == .control("c") || key == .control("q") { quit() }
+            let outcome = p.handle(key, rows: rows)
+            picker = p
+            apply(outcome)
+        case let .paste(text):
+            let outcome = p.paste(text)
+            picker = p
+            apply(outcome)
+        case let .wheel(lines, _, _):
+            p.move(lines, rows: rows)
+            picker = p
+            drawPicker()
+        case .mouse, .drag:
+            // A tap on a row opens it, as Enter does.
+            guard case let .click(_, y, _)? = gesture.handle(event, scrollPixels: 0) else { return true }
+            let cellHeight = Double(size.pixelHeight) / Double(max(1, rows))
+            let row = Int(Double(y) / cellHeight) + 1
+            let index = p.item(atRow: row, rows: rows)
+            log("picker click y \(y) px -> row \(row) -> item \(index.map(String.init) ?? "none")")
+            if let index { apply(.accept(index)) }
+        case .kittyReply, .backgroundColor:
+            return false
+        }
+        return true
+    }
+
+    private func apply(_ outcome: PathPicker.Outcome) {
+        switch outcome {
+        case .edited:
+            refreshPicker()
+        case .moved:
+            drawPicker()
+        case let .complete(index):
+            complete(index)
+        case let .accept(index?):
+            guard index < pickerMatches.count else { return }
+            if pickerMatches[index].isFolder { complete(index) } else { pick(pickerMatches[index].url) }
+        case .accept(nil):
+            guard let completer, var p = picker else { return }
+            let url = completer.expand(p.text)
+            if let note = PathCompleter.resolveNote(url) {
+                pick(note)
+            } else {
+                p.message = "Can't open \(p.text.isEmpty ? url.path : p.text)"
+                picker = p
+                drawPicker()
+            }
+        case .cancel:
+            // With no note to go back to, Esc leaves, like q.
+            if currentFile == nil { quit() }
+            closePicker()
+            needsDraw = true
+        case .none:
+            break
+        }
+    }
+
+    /// Puts match `index`'s completion in the input: a folder lists its contents.
+    private func complete(_ index: Int) {
+        guard index < pickerMatches.count else { return }
+        picker?.setText(pickerMatches[index].completion)
+        refreshPicker()
+    }
+
+    /// Opens a note picked in the picker. Over a note, the note goes on the back stack.
+    private func pick(_ url: URL) {
+        let url = url.standardizedFileURL
+        let hadNote = currentFile != nil
+        closePicker()
+        if url == currentFile?.standardizedFileURL {
+            needsDraw = true
+            return
+        }
+        if !hadNote {
+            writeOut(Control.eraseRows(size.rows))
+            messageRows = 0
+            showMessage("Opening \(url.lastPathComponent)…")
+        }
+        open(url, fragment: nil, recordHistory: hadNote)
     }
 
     // MARK: text messages

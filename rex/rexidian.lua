@@ -3,12 +3,13 @@
 -- Install: add this line to ~/.config/rex/init.lua, then run `rex config reload`:
 --   dofile("/path/to/rexidian/rex/rexidian.lua")
 --
--- The picker lists the Markdown files below the focused pane's working
--- folder. Type a path instead to open any file (`/tmp/a.md`, `~/notes/b.md`,
--- `../c.md`), or a folder to list the files below it.
+-- alt+cmd+m opens a split that starts with Rexidian's picker on the focused
+-- pane's working folder. The picker lists folders and notes as you type: a
+-- path (`/tmp/`, `~/notes/`, `../`) lists that folder, and other text
+-- searches the notes below the starting folder.
 --
 -- Headless use (no picker); the path may start with ~ or be relative to the
--- focused pane's working folder:
+-- focused pane's working folder, and `.md` may be left off:
 --   rex do rexidian_open file=/abs/path/note.md
 --
 -- The viewer path below assumes `make install` with the default PREFIX
@@ -16,10 +17,9 @@
 -- dotted action names for clients and block types, so the name uses an
 -- underscore.
 
-local TERMINAL  = "com.superlogical.terminal"
-local HOME      = os.getenv("HOME")
-local VIEWER    = HOME .. "/.local/bin/rexidian"
-local MAX_ITEMS = 2000  -- rex.ui.pick's limit
+local TERMINAL = "com.superlogical.terminal"
+local HOME     = os.getenv("HOME")
+local VIEWER   = HOME .. "/.local/bin/rexidian"
 
 -- Working directory of the program in the focused block.
 local function focused_cwd(ctx)
@@ -43,9 +43,9 @@ local function normalize(path)
   return "/" .. table.concat(parts, "/")
 end
 
--- Turns typed text into an absolute path: ~ is the home folder, and a
--- relative path starts at `base`. Accepts a path pasted from Finder or a
--- shell, in quotes or with backslash-escaped spaces. Returns nil for blank text.
+-- Turns a path into an absolute one: ~ is the home folder, and a relative
+-- path starts at `base`. Accepts a path pasted from Finder or a shell, in
+-- quotes or with backslash-escaped spaces. Returns nil for blank text.
 local function expand(text, base)
   local path = text:match("^%s*(.-)%s*$")
   path = path:match('^"(.*)"$') or path:match("^'(.*)'$") or path:gsub("\\(.)", "%1")
@@ -59,23 +59,18 @@ local function expand(text, base)
   return normalize(path)
 end
 
--- "dir", "file" (a readable regular file), or nil.
-local function path_kind(path)
-  local r = rex.exec({ "test", "-d", path }, { timeout = 5 })
-  if r and r.code == 0 then return "dir" end
-  r = rex.exec({ "test", "-f", path, "-a", "-r", path }, { timeout = 5 })
-  if r and r.code == 0 then return "file" end
-  return nil
+-- True for a readable regular file.
+local function is_file(path)
+  local r = rex.exec({ "test", "-f", path, "-a", "-r", path }, { timeout = 5 })
+  return r ~= nil and r.code == 0
 end
 
--- Like path_kind, but as in Obsidian a note can be named without ".md".
--- Returns the kind and the path that has it.
+-- The note at `path`, or, as in Obsidian, `path .. ".md"` when the path has
+-- no extension. Nil when neither is a readable file.
 local function resolve(path)
-  local kind = path_kind(path)
-  if kind == nil and not path:match("%.[^/]*$") and path_kind(path .. ".md") == "file" then
-    return "file", path .. ".md"
-  end
-  return kind, path
+  if is_file(path) then return path end
+  if not path:match("%.[^/]*$") and is_file(path .. ".md") then return path .. ".md" end
+  return nil
 end
 
 local function parent_dir(path)
@@ -84,89 +79,22 @@ local function parent_dir(path)
   return dir
 end
 
--- Shows the Markdown files below `dir`. Returns a file path, a table
--- `{ text = ... }` when the user typed something else, or nil.
-local function pick_markdown(dir, title, value)
-  local r, err = rex.exec(
-    { "find", dir, "-maxdepth", "4", "-name", "*.md",
-      "-not", "-path", "*/node_modules/*", "-not", "-path", "*/.git/*",
-      "-not", "-path", "*/.obsidian/*" },
-    { timeout = 5 })
-  if r == nil then error(err, 0) end
-
-  local prefix = dir == "/" and "/" or dir .. "/"
-  local items = {}
-  for path in r.stdout:gmatch("[^\n]+") do
-    local rel = path:sub(#prefix + 1)
-    items[#items + 1] = {
-      id       = path,
-      title    = rel:match("([^/]+)$"),
-      subtitle = rel,
-      icon     = "document",
-    }
-  end
-  table.sort(items, function(a, b) return a.subtitle < b.subtitle end)
-  for i = #items, MAX_ITEMS + 1, -1 do items[i] = nil end
-
-  -- With no files listed, the picker still opens so a path can be typed.
-  local choice, why = rex.ui.pick{
-    title       = title or "Open Markdown",
-    placeholder = "Filter " .. dir .. ", or type a path",
-    value       = value,
-    items       = items,
-    allow_other = true,
-  }
-  if choice == nil and why ~= "cancelled" then
-    rex.log("warn", "rexidian_open: " .. tostring(why))
-  end
-  return choice
-end
-
--- Asks for a file, starting in `dir`. A typed folder lists that folder.
-local function choose_file(dir)
-  local title, value
-  while true do
-    local choice = pick_markdown(dir, title, value)
-    if choice == nil then return nil end
-    if type(choice) ~= "table" then return choice end
-    title, value = nil, nil
-    local path = expand(choice.text, dir)
-    if path ~= nil then
-      local kind
-      kind, path = resolve(path)
-      if kind == "file" then
-        return path
-      elseif kind == "dir" then
-        dir = path
-      else
-        -- Ask again with the text kept, so a typo is easy to fix.
-        title = "Can't read " .. path
-        value = choice.text
-      end
-    end
-  end
-end
-
 rex.action{
   name        = "rexidian_open",
   title       = "Open Markdown in Rexidian",
-  description = "Pick a .md file, or type any path, and read it beside the focused pane, styled like Obsidian.",
+  description = "Pick a note, with paths completed as you type, and read it beside the focused pane, styled like Obsidian.",
   category    = "Viewers",
   keywords    = "markdown md obsidian viewer preview rexidian",
   args        = { file = "string?" },
   run         = function(ctx, args)
     local cwd = focused_cwd(ctx)
-    local file
+    -- Without a file, Rexidian starts with its picker on the working folder.
+    local target, label, dir = cwd, "rexidian", cwd
     if args.file then
-      local kind
-      file = expand(args.file, cwd)
-      if file ~= nil then kind, file = resolve(file) end
-      if kind ~= "file" then
-        error("Can't read " .. tostring(file or args.file), 0)
-      end
-    else
-      file = choose_file(cwd)
-      if file == nil then return end
+      local path = expand(args.file, cwd)
+      local file = path and resolve(path)
+      if file == nil then error("Can't read " .. tostring(path or args.file), 0) end
+      target, label, dir = file, "md: " .. file:match("([^/]+)$"), parent_dir(file)
     end
 
     local split, err = rex.session.new_split{
@@ -177,15 +105,15 @@ rex.action{
       focus     = true,
       layout    = rex.layout.block{
         flavor  = TERMINAL .. ".shell",
-        label   = "md: " .. file:match("([^/]+)$"),
+        label   = label,
         options = {
-          command = { VIEWER, file },
-          cwd     = parent_dir(file),
+          command = { VIEWER, target },
+          cwd     = dir,
         },
       },
     }
     if err ~= nil then error(err, 0) end
-    return { block_id = split.block_ids[1], file = file }
+    return { block_id = split.block_ids[1], file = args.file and target or nil }
   end,
 }
 
