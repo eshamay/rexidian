@@ -18,7 +18,7 @@ struct Rexidian: ParsableCommand {
         / searches, q quits. The view reloads by itself when the file changes. \
         Full list: docs/usage.md.
         """,
-        version: "0.3.0"
+        version: "0.4.0"
     )
 
     enum Theme: String, ExpressibleByArgument, CaseIterable, Sendable {

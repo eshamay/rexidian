@@ -9,7 +9,7 @@ Read Markdown notes in a [Rex](https://www.superlogical.com/rex) pane, styled an
   <img src="docs/images/dark.png" alt="The same note in the dark theme: callouts and highlighted code" width="49%">
 </p>
 
-**Version 0.3** is a read-only viewer. Editing is on the [roadmap](ROADMAP.md).
+**Version 0.4** is a read-only viewer. Editing is on the [roadmap](ROADMAP.md).
 
 ## How it works
 
