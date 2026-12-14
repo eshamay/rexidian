@@ -4,12 +4,14 @@
 
 | How | What it does |
 |---|---|
-| **Option-Command-M** (`alt+cmd+m`) | Needs `rex/rexidian.lua` loaded from `~/.config/rex/init.lua` (see the README). Lists the Markdown files up to four folders below the focused pane's working folder, skipping `.git`, `.obsidian`, and `node_modules`. The file you pick opens in a new split on the right. |
+| **Option-Command-M** (`alt+cmd+m`) | Needs `rex/rexidian.lua` loaded from `~/.config/rex/init.lua` (see the README). Lists the Markdown files up to four folders below the focused pane's working folder, skipping `.git`, `.obsidian`, and `node_modules`. Or type a path and choose **Use "…"**: any file (`/tmp/a.md`, `~/notes/b.md`, `../c.md`; relative paths start at the folder being listed), or a folder to list the files below it (`..` goes up). The file opens in a new split on the right. |
 | `rexidian note.md` | Shows the note in the current pane. Press `q` to return to the shell. |
 | `mdv note.md` | After `source /path/to/rexidian/rex/mdv.sh` in your shell's rc file: opens the note in a split to the right of the current pane. `mdv note.md --ratio 0.4` sets the split size. |
-| `rex do rexidian_open file=/abs/path/note.md` | Runs the Lua action without the picker, for scripts and other key bindings. |
+| `rex do rexidian_open file=/abs/path/note.md` | Runs the Lua action without the picker, for scripts and other key bindings. The path may start with `~` or be relative to the focused pane's working folder. |
 
 The view reloads by itself when the file changes on disk.
+
+The top row is a header, like Obsidian's: back and forward arrows on the left and the note's name in the middle. An arrow is dimmed when there's no note to go back or forward to.
 
 ## Keys
 
@@ -28,8 +30,8 @@ The view reloads by itself when the file changes on disk.
 | `n` / `N` | Next / previous search match |
 | `y` | Copy the selected text |
 | Esc | Clear the selection and the search highlights |
-| Backspace or `[` | Back to the previous note |
-| `]` | Forward again |
+| Left, Backspace, or `[` | Back to the previous note |
+| Right or `]` | Forward again |
 | `r` | Reload the file |
 | `t` | Switch between the light and dark themes |
 | `+` or `=` / `-` / `0` | Larger text / smaller text / default size |
@@ -70,6 +72,7 @@ A match can run across bold, italic, or a link, but not from one paragraph into 
 |---|---|---|
 | Scroll | Wheel or trackpad | Drag with one finger |
 | Follow a link | Click | Tap |
+| Back or forward between notes | Click an arrow at the top left | Tap an arrow at the top left |
 | Fold or unfold a callout | Click its title | Tap its title |
 | Select text | Drag, then let go to copy | — (Rex for iPad doesn't pass finger drags to programs) |
 | Select a word | Double click | Double tap |
@@ -77,11 +80,11 @@ A match can run across bold, italic, or a link, but not from one paragraph into 
 | Extend a word or paragraph selection | Click where it should end | Tap where it should end |
 | Clear the selection | Click elsewhere (after a drag), or Esc | Esc, or `y` (copies, then clears) |
 
-Every new selection is copied to the clipboard of the device you're using, through the terminal's clipboard support (OSC 52). The tab shows "Copied N characters". Dragging into the top or bottom row scrolls, so a selection can be longer than the pane. A selection made by double or triple clicking grows with each later click until you press `y` or Esc.
+Every new selection is copied to the clipboard of the device you're using, through the terminal's clipboard support (OSC 52). The tab shows "Copied N characters". Dragging into the header, the first row of the note, or the bottom row scrolls, so a selection can be longer than the pane. A selection made by double or triple clicking grows with each later click until you press `y` or Esc.
 
 ## Links
 
-- **Wikilinks** (`[[Note]]`, `[[Note|alias]]`, `[[Note#Heading]]`): looked up next to the current note, then from the vault root (the nearest folder above that contains `.obsidian`), then by file name anywhere in the vault. The note opens in the same pane; Backspace returns. Clicking a link to a note that doesn't exist says so in the tab status. (Obsidian also dims such links; Rexidian doesn't yet.)
+- **Wikilinks** (`[[Note]]`, `[[Note|alias]]`, `[[Note#Heading]]`): looked up next to the current note, then from the vault root (the nearest folder above that contains `.obsidian`), then by file name anywhere in the vault. The note opens in the same pane; Left, Backspace, or the back arrow returns. Clicking a link to a note that doesn't exist says so in the tab status. (Obsidian also dims such links; Rexidian doesn't yet.)
 - **Relative Markdown links** (`[text](other.md#heading)`) open the same way.
 - **Heading links** (`#heading`) scroll within the note.
 - **Web and mail links** (`http`, `https`, `mailto`) open with `rex open` on the device you're using. That needs **Remote Control** turned on in the Rex app (Settings > General). Without it, the link opens in the Mac's browser, and the tab status explains why.

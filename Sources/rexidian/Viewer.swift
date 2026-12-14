@@ -120,6 +120,19 @@ final class Viewer {
     /// The bar was drawn on the bottom row, which must be erased once it closes.
     private var searchBarDrawn = false
 
+    // Header: back and forward arrows and the note name on the top row.
+    // The tiles start below it. A pane too short to spare a row gets none.
+    private var headerRows: Int { size.rows >= 3 ? NavHeader.rows : 0 }
+    /// Height of the header in pane pixels: where the note's first row starts.
+    private var headerPixels: Int {
+        guard headerRows > 0, size.rows > 0 else { return 0 }
+        return Int((Double(headerRows) * Double(size.pixelHeight) / Double(size.rows)).rounded())
+    }
+    private var header: NavHeader {
+        NavHeader(canGoBack: !backStack.isEmpty, canGoForward: !forwardStack.isEmpty,
+                  title: currentFile.lastPathComponent)
+    }
+
     init(options: Options, indexURL: URL) {
         self.options = options
         currentFile = options.file
@@ -396,7 +409,7 @@ final class Viewer {
     private func handle(_ events: [InputEvent]) {
         var delta = 0
         var jump: Int?
-        let page = max(1, size.rows - 2)
+        let page = max(1, (layout?.rows ?? size.rows) - 1)
         for event in events {
             if outline != nil, handleOutline(event) { continue }
             if searchBar != nil, handleSearchBar(event) { continue }
@@ -415,9 +428,9 @@ final class Viewer {
                 case .character("G"), .end: jump = Int.max; delta = 0
                 case .character("r"):
                     needsReload = true
-                case .backspace, .character("["):
+                case .backspace, .character("["), .left:
                     goBack()
-                case .character("]"):
+                case .character("]"), .right:
                     goForward()
                 case .character("t"):
                     theme = theme == "light" ? "dark" : "light"
@@ -455,8 +468,9 @@ final class Viewer {
             case .mouse, .drag:
                 // With mode 1016 positions are in pixels. A press and release in
                 // place is a click; moving with the button held selects text.
+                // Pane y minus the header is note y, so the gesture's anchor is in document pixels.
                 let scrollPixels = layout.map { $0.pixelY(row: $0.clampScroll(scrollRow + delta)) } ?? 0
-                switch gesture.handle(event, scrollPixels: scrollPixels) {
+                switch gesture.handle(event, scrollPixels: scrollPixels - headerPixels) {
                 case let .click(x, y, count)?:
                     pendingClicks.append((x, y, count))
                 case let .select(anchorX, anchorDocY, focusX, focusY, final)?:
@@ -464,10 +478,11 @@ final class Viewer {
                     if pendingSelection?.final == true && !final { break }
                     pendingSelection = SelectionRequest(anchorX: anchorX, anchorDocY: anchorDocY,
                                                         focusX: focusX, focusY: focusY, final: final)
-                    // Dragging into the top or bottom row scrolls, so a selection can run past the pane.
+                    // Dragging into the top row of the note (or the header above it) or the
+                    // bottom row scrolls, so a selection can run past the pane.
                     if !final, let layout {
                         let edge = Int(layout.cellHeight)
-                        if focusY < edge { delta -= 1 } else if focusY >= size.pixelHeight - edge { delta += 1 }
+                        if focusY < headerPixels + edge { delta -= 1 } else if focusY >= size.pixelHeight - edge { delta += 1 }
                     }
                 case nil:
                     break
@@ -682,8 +697,18 @@ final class Viewer {
     /// message (ResizeObserver may not run in a web view with no window).
     private func handleClick(x: Int, y: Int, count: Int) async {
         guard let layout else { return }
+        // The header's arrows. Every click counts, so a quick double click goes back twice.
+        if y < headerPixels {
+            let cellWidth = Double(size.pixelWidth) / Double(max(1, size.columns))
+            switch NavHeader.hit(column: Int(Double(x) / cellWidth) + 1) {
+            case .back?: goBack()
+            case .forward?: goForward()
+            case nil: break
+            }
+            return
+        }
         let cssX = Double(x) / scale
-        let cssY = Double(layout.pixelY(row: scrollRow) + y) / scale
+        let cssY = Double(layout.pixelY(row: scrollRow) + y - headerPixels) / scale
         // Double tap selects a word, triple tap a paragraph; then taps extend it.
         if count >= 2 {
             await tapSelect(count >= 3 ? .block : .word, cssX: cssX, cssY: cssY)
@@ -713,10 +738,11 @@ final class Viewer {
     private func applySelection(_ request: SelectionRequest) async {
         guard let layout else { return }
         let started = Date()
-        let focusDocY = layout.pixelY(row: scrollRow) + request.focusY
+        // A drag into the header at the top of the note lands above the page; clamp it to the first line.
+        let focusDocY = max(0, layout.pixelY(row: scrollRow) + request.focusY - headerPixels)
         do {
             selectionText = try await host.select(fromX: Double(request.anchorX) / scale,
-                                                  y: Double(request.anchorDocY) / scale,
+                                                  y: Double(max(0, request.anchorDocY)) / scale,
                                                   toX: Double(request.focusX) / scale,
                                                   y: Double(focusDocY) / scale)
         } catch {
@@ -784,7 +810,8 @@ final class Viewer {
         let cellHeight = Double(size.pixelHeight) / Double(size.rows)
         // Two thirds of a pane past the end, so the last lines can scroll up above a
         // docked iPad keyboard, which covers about half the pane in landscape (spike S8).
-        let newLayout = TileLayout(cellHeight: cellHeight, columns: size.columns, rows: size.rows,
+        // The layout covers the rows below the header.
+        let newLayout = TileLayout(cellHeight: cellHeight, columns: size.columns, rows: size.rows - headerRows,
                                    pixelWidth: size.pixelWidth, documentPixelHeight: contentCssHeight * scale,
                                    overscrollRows: size.rows * 2 / 3)
         await host.setMinimumHeight(css: Double(newLayout.documentRows + 1) * cellHeight / scale)
@@ -859,12 +886,14 @@ final class Viewer {
             frame += Control.eraseRows(messageRows)
             messageRows = 0
         }
+        let top = headerRows
+        if top > 0 { frame += header.render(columns: layout.columns, palette: palette) }
         var shown: Set<Int> = []
         for piece in pieces {
             guard let height = sentTiles[piece.tile] else { continue }
             let cropHeight = min(piece.cropHeight, height - piece.cropY)
             guard cropHeight > 0 else { continue }
-            frame += Control.moveTo(row: piece.paneRow)
+            frame += Control.moveTo(row: top + piece.paneRow)
             frame += Kitty.place(id: idBase + UInt32(piece.tile), placement: 1,
                                  x: 0, y: piece.cropY, width: layout.pixelWidth, height: cropHeight,
                                  columns: layout.columns, rows: piece.rowCount, quiet: .errorsOnly).encoded
@@ -882,12 +911,12 @@ final class Viewer {
         // the top of the note stays in view and the overscroll reaches the end.
         if let searchBar {
             // The bar parks a visible cursor after the query, so the iPad keeps the bar above its keyboard.
-            frame += searchBar.render(columns: layout.columns, row: layout.rows, palette: palette,
+            frame += searchBar.render(columns: layout.columns, row: top + layout.rows, palette: palette,
                                       count: searchResult.count, active: searchResult.active)
             searchBarDrawn = true
         } else {
             if searchBarDrawn {
-                frame += Control.moveTo(row: layout.rows) + Control.eraseLine
+                frame += Control.moveTo(row: top + layout.rows) + Control.eraseLine
                 searchBarDrawn = false
             }
             frame += Control.cursorHide + Control.moveTo(row: 1)
@@ -996,7 +1025,7 @@ final class Viewer {
     /// Redraws just the bar, without waiting for the work loop.
     private func redrawSearchBar() {
         guard let searchBar, let layout else { return }
-        writeOut(SyncOutput.begin + searchBar.render(columns: layout.columns, row: layout.rows, palette: palette,
+        writeOut(SyncOutput.begin + searchBar.render(columns: layout.columns, row: headerRows + layout.rows, palette: palette,
                                                      count: searchResult.count, active: searchResult.active)
                  + SyncOutput.end)
         searchBarDrawn = true

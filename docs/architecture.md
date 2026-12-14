@@ -35,7 +35,7 @@ These come from measuring Rex 1.0.1 (the next section). Breaking one of them sho
 - **Snapshot into a buffer of the exact pane size.** WKWebView doesn't always honor `snapshotWidth` (at a scale of 1.875 it returned a 2× image), so `RGBA.pixels(of:width:height:)` draws every snapshot at the size the crop math expects.
 - **No `requestAnimationFrame` or CSS transitions in the page.** A web view with no window never runs animation frames. Page callbacks use `setTimeout`, and transitions are turned off.
 - **Re-render on every resize.** A pane's size follows whichever client typed last, and the Mac and the iPad have different cell sizes.
-- **Park the cursor where the user is looking.** Rex for iPad shifts its view to keep the cursor, even a hidden one, above a docked keyboard. The cursor stays on row 1 while reading, on the selected heading in the outline, and after the query in the search bar.
+- **Park the cursor where the user is looking.** Rex for iPad shifts its view to keep the cursor, even a hidden one, above a docked keyboard. The cursor stays on row 1 (the header) while reading, on the selected heading in the outline, and after the query in the search bar.
 
 ## Measured Rex behavior
 

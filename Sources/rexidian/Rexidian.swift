@@ -13,9 +13,9 @@ struct Rexidian: ParsableCommand {
         discussion: """
         Keys: j/k or arrows scroll a line, space/b a page, d/u half a page, g/G top/bottom, \
         o shows the outline, / searches (n/N next/previous), y copies the selection, \
-        Esc clears the selection and search, Backspace/[ and ] go back and forward, \
+        Esc clears the selection and search, Left/Backspace/[ and Right/] go back and forward, \
         r reloads, t switches light/dark, +/-/0 zoom, q quits. \
-        Click links and callout titles; drag, or double/triple click, to select. \
+        Click links, callout titles, and the arrows in the top row; drag, or double/triple click, to select. \
         The view reloads by itself when the file changes. Full list: docs/usage.md.
         """,
         version: "0.1.1"
@@ -57,7 +57,12 @@ struct Rexidian: ParsableCommand {
     }
 
     func run() throws {
-        let url = URL(fileURLWithPath: file).standardizedFileURL
+        var url = URL(fileURLWithPath: file).standardizedFileURL
+        // As in Obsidian, a note can be named without its extension.
+        if !FileManager.default.isReadableFile(atPath: url.path), url.pathExtension.isEmpty {
+            let note = url.appendingPathExtension("md")
+            if FileManager.default.isReadableFile(atPath: note.path) { url = note }
+        }
         guard FileManager.default.isReadableFile(atPath: url.path) else {
             throw ValidationError("Can't read \(file)")
         }
