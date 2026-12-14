@@ -15,6 +15,8 @@ Changes that aren't released yet go under **Unreleased** at the top. When a vers
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-14
+
 ### Added
 
 - `?` shows every key and gesture, grouped by reading, notes, outline, search, picker, and mouse and touch. The `?` at the right end of the top row opens it too, so it works on the iPad without a keyboard. Scroll with the usual keys or the wheel, and close it with `?`, Esc, `q`, or a tap.
@@ -66,7 +68,8 @@ First release: a read-only Markdown viewer for Rex panes, styled like Obsidian's
 - **Rex integration:** a Lua action with an `alt+cmd+m` file picker that opens notes in a split, and an `mdv` shell helper.
 - **Export:** `--export-png` renders a whole note to a PNG without a terminal.
 
-[Unreleased]: https://github.com/eshamay/rexidian/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/eshamay/rexidian/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/eshamay/rexidian/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/eshamay/rexidian/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/eshamay/rexidian/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/eshamay/rexidian/compare/v0.1.0...v0.1.1

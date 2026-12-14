@@ -16,7 +16,7 @@ Each client reports its own pane size in cells and pixels, for example 11×21 px
 
 Checked on both devices: the look of the reading view in light and dark, scrolling (keys, wheel, trackpad, finger), zoom, the theme switch, live reload, callout folding, links and back/forward, selection and copy, the outline, and search.
 
-Rexidian 0.2.0 and 0.3.0 were tested on the same setup. Their new features (the back/forward header, Left / Right, and the in-pane picker with Ctrl-O) were tried on the Mac, not yet on the iPad.
+Rexidian 0.2.0, 0.3.0, and 0.4.0 were tested on the same setup. Their new features (the back/forward header, Left / Right, the in-pane picker with Ctrl-O, and the `?` key list) were tried on the Mac, not yet on the iPad.
 
 ## Requirements
 

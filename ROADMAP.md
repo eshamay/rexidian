@@ -1,6 +1,6 @@
 # Roadmap
 
-Version 0.3 is a read-only viewer. This is what's planned next, roughly in order. Nothing here has a date.
+Version 0.4 is a read-only viewer. This is what's planned next, roughly in order. Nothing here has a date.
 
 ## Editing
 
