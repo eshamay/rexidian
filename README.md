@@ -59,7 +59,7 @@ You can also run `rexidian note.md` in any Rex pane.
 | `/`, then `n` / `N` | Search, next and previous match |
 | Drag, double click, triple click | Select text (copied when you let go) |
 | `y` | Copy the selection again |
-| Backspace / `[`, `]` | Back and forward between notes |
+| Left / Backspace / `[`, Right / `]`, or the arrows at the top left | Back and forward between notes |
 | `t`, `+` / `-` / `0` | Light or dark theme, text size |
 | `q` | Quit |
 

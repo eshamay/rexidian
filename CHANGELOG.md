@@ -15,6 +15,16 @@ Changes that aren't released yet go under **Unreleased** at the top. When a vers
 
 ## [Unreleased]
 
+### Added
+
+- The Open Markdown picker (`alt+cmd+m`) accepts a typed path: any file, such as `/tmp/a.md`, `~/notes/b.md`, or `../c.md` (relative to the folder being listed), or a folder, which lists the Markdown files below it. `rex do rexidian_open file=…` accepts `~` and relative paths too.
+- A header on the top row of the pane, like Obsidian's: back and forward arrows and the note's name. Click or tap an arrow to go back or forward between the notes you've opened from links.
+- Left and Right go back and forward between notes, as Backspace / `[` and `]` already did.
+
+### Fixed
+
+- The picker opens even when the folder has no Markdown files, so you can type a path.
+
 ## [0.1.1] - 2026-12-13
 
 ### Fixed

@@ -13,9 +13,9 @@ struct Rexidian: ParsableCommand {
         discussion: """
         Keys: j/k or arrows scroll a line, space/b a page, d/u half a page, g/G top/bottom, \
         o shows the outline, / searches (n/N next/previous), y copies the selection, \
-        Esc clears the selection and search, Backspace/[ and ] go back and forward, \
+        Esc clears the selection and search, Left/Backspace/[ and Right/] go back and forward, \
         r reloads, t switches light/dark, +/-/0 zoom, q quits. \
-        Click links and callout titles; drag, or double/triple click, to select. \
+        Click links, callout titles, and the arrows in the top row; drag, or double/triple click, to select. \
         The view reloads by itself when the file changes. Full list: docs/usage.md.
         """,
         version: "0.1.1"
