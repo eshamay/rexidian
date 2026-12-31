@@ -24,6 +24,12 @@ Rex pane (any client)                        rexidian (runs on the Rex server's 
 - **Terminal (`Sources/RexidianTerminal`):** raw mode, pane size in cells and pixels, input decoding (keys, SGR mouse with pixel positions, bracketed paste, kitty and OSC replies), click, drag, and tap gestures, the text rows for the outline, search bar, and picker (`PathPicker`), and the tab title, status (OSC 7501), and clipboard (OSC 52) reports.
 - **Viewer (`Sources/rexidian/Viewer.swift`):** the event loop. Input and file changes set flags; one work loop renders, re-tiles, applies clicks and selections, searches, and draws, one step at a time, because a snapshot scrolls the page and nothing else may touch the web view meanwhile.
 
+## Opening a note from another Mac
+
+Rex for Mac loads the key binding on the Mac where you press the keys. When `ctx.server` names a remote host, the Lua action calls `client.action` on that host with the originating session ID, block ID and optional file argument. The host runs its own `rexidian_open` without a remote target. This keeps the viewer path, home folder expansion and file checks on the machine that owns the note.
+
+The host reads the foreground process's working directory and anchors the split to the same block. A failed remote call returns the error to the client. Retrying locally could open a second pane if the first request already created one.
+
 ## Design rules
 
 These come from measuring Rex 1.0.1 (the next section). Breaking one of them shows up as black or missing tiles, mostly on the iPad.

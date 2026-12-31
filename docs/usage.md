@@ -15,6 +15,12 @@ The view reloads by itself when the file changes on disk.
 
 The top row is a header, like Obsidian's: back and forward arrows on the left, the note's name in the middle, and `?` on the right, which shows every key. An arrow is dimmed when there's no note to go back or forward to.
 
+### Opening from a second Mac
+
+After [setting up the shortcut on both Macs](../README.md#using-a-second-mac), press Option-Command-M in the remote shell, type part of a note's name and press Enter. The shell stays on the left.
+
+If `rex-run` reports a viewer path under the wrong user's home folder, run `rex keymap | grep rexidian_open` in a **local terminal on each Mac**. Update the Lua file shown on the client and run `rex config reload` there. A shell inside the remote session checks the host's configuration.
+
 ## Keys
 
 ### Reading

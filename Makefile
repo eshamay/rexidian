@@ -1,7 +1,7 @@
 PREFIX ?= $(HOME)/.local
 CONFIG ?= release
 
-.PHONY: all web build test test-swift test-web typecheck install uninstall run clean
+.PHONY: all web build test test-swift test-web test-rex test-rex-session typecheck install uninstall run clean
 
 all: build
 
@@ -22,6 +22,14 @@ test-swift:
 
 test-web: web/node_modules
 	cd web && npm run typecheck && npm test
+
+# Optional checks for developers with Rex installed.
+test-rex:
+	rex config check rex/rexidian.lua
+	rex config check Tests/Rex/Shortcut.lua
+
+test-rex-session: test-rex
+	python3 Tests/Rex/test_session.py -v
 
 typecheck: web/node_modules
 	cd web && npm run typecheck
