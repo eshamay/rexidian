@@ -59,6 +59,25 @@ Every change that touches behavior needs tests:
 
 Some things can only be checked by eye in Rex: scrolling, selection, taps, and the outline and search rows. If your change affects them, try it in a Rex pane on the Mac and, if you can, on an iPad, and say what you tried in the PR. Run with `--log FILE` and paste anything relevant.
 
+### Testing the Rex shortcut
+
+- `make test-rex` uses the Rex CLI to load the shortcut with different home folders for the two Macs. It opens no panes.
+- `make test-rex-session` also needs Python 3, an installed viewer and a running Rex server with the action loaded. Run it on the host Mac. It creates and closes disposable sessions, simulates the client Lua context, and checks the real split, picker, outline, scroll position and return to the shell.
+
+For [two-Mac acceptance](Tests/Rex/OpenNote.feature), use the physical shortcut and watch the images on the second Mac. Text captures can read the outline and search bar but can't show whether the client painted the note. Record both Rex versions and the first step that fails.
+
+In a fresh test tab on the host, run the following to prepare the note. For the same-name scenario, open another shell in the printed City folder and return focus to the first shell.
+
+```sh
+work=$(mktemp -d) && mkdir "$work/Harbor" "$work/City" && cd "$work/Harbor" && {
+  printf '# City 42\n' > ../City/Trip.md
+  printf '# Harbor 17\n\n' > Trip.md
+  for n in {1..200}; do printf 'Entry %s\n\n' "$n"; done >> Trip.md
+  printf '## Dock 93\n' >> Trip.md
+  printf 'Second shell folder: %s/City\n' "$work"
+}
+```
+
 ## Changelog
 
 [CHANGELOG.md](CHANGELOG.md) follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). If your change is something a user would notice (a feature, a key, an option, a behavior, or a bug fix), add one line under `## [Unreleased]` in the right section: Added, Changed, Deprecated, Removed, Fixed, or Security. Write it for users, not developers. Refactors, test changes, and CI changes don't get a line.

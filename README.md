@@ -48,6 +48,12 @@ Then run `rex config reload`. **Option-Command-M** (`alt+cmd+m`) now opens a spl
 
 You can also run `rexidian note.md` in any Rex pane, or `rexidian` alone to start with the picker.
 
+### Using a second Mac
+
+Install Rexidian and load the Lua action on the Mac hosting the session. On the second Mac, you only need [rex/rexidian.lua](rex/rexidian.lua). Save it locally, add the same `dofile` line using its **local path**, and run `rex config reload` in a local terminal on that Mac. If you already have the shortcut, update the Lua file on the second Mac too.
+
+[Rex for Mac runs shortcuts locally](https://www.superlogical.com/rex/docs/reference/lua#where-lua-runs). In a remote session, Option-Command-M asks the host to run its own `rexidian_open` action for the focused shell. The viewer, install path, and notes all belong to the host.
+
 ## Using it
 
 | Key | Action |

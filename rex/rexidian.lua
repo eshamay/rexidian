@@ -1,7 +1,8 @@
 -- Rexidian: open a Markdown file in a split beside the focused pane.
 --
--- Install: add this line to ~/.config/rex/init.lua, then run `rex config reload`:
+-- On each Mac, load this file in ~/.config/rex/init.lua, then run `rex config reload`:
 --   dofile("/path/to/rexidian/rex/rexidian.lua")
+-- Only the session host needs the Rexidian executable and notes.
 --
 -- alt+cmd+m opens a split that starts with Rexidian's picker on the focused
 -- pane's working folder. The picker lists folders and notes as you type: a
@@ -87,6 +88,20 @@ rex.action{
   keywords    = "markdown md obsidian viewer preview rexidian",
   args        = { file = "string?" },
   run         = function(ctx, args)
+    -- Rex for Mac runs the binding on the client. rex.call goes to the
+    -- session host, where HOME, rex.exec and the viewer path belong.
+    if ctx.server then
+      local reply, err = rex.call("client.action", {
+        action     = "rexidian_open",
+        session_id = ctx.session_id,
+        block_id   = ctx.block_id,
+        origin     = ctx.origin,
+        args       = args.file and { file = args.file } or nil,
+      })
+      if err then error(err, 0) end
+      return reply.result
+    end
+
     local cwd = focused_cwd(ctx)
     -- Without a file, Rexidian starts with its picker on the working folder.
     local target, label, dir = cwd, "rexidian", cwd

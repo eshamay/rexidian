@@ -18,6 +18,10 @@ Checked on both devices: the look of the reading view in light and dark, scrolli
 
 Rexidian 0.2.0, 0.3.0, and 0.4.0 were tested on the same setup. Their new features (the back/forward header, Left / Right, the in-pane picker with Ctrl-O, and the `?` key list) were tried on the Mac, not yet on the iPad.
 
+### Two Macs with different home folders
+
+The [remote shortcut test](../Tests/Rex/OpenNote.feature) passed on two Macs running Rex 1.0.1 (server API revision 31) over Tailscale. With the Lua action loaded on both Macs, Option-Command-M opened a focused picker to the right of the remote shell. The reader selected the host's note, used `G` and `g` to see the last and first headings, then pressed `q` to return to the shell. The local comparison used the CLI action with the same note.
+
 ## Requirements
 
 - **The Rex server must run on a Mac.** Rexidian renders with WebKit (WKWebView) on the machine where it runs, which is the Rex server host. macOS 14 or later.

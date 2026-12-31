@@ -15,6 +15,10 @@ Changes that aren't released yet go under **Unreleased** at the top. When a vers
 
 ## [Unreleased]
 
+### Fixed
+
+- Option-Command-M uses the session host's Rexidian installation and notes when you connect from another Mac. Update `rex/rexidian.lua` on the client Mac and reload its Rex configuration.
+
 ## [0.4.0] - 2026-12-14
 
 ### Added
